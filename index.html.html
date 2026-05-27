@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPL Crunch '26 — Full Impact Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e14;--surface:#111620;--surface2:#181e2a;--border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.14);--text:#e8eaf0;--muted:#6b7280;--dim:#2d3340;
+  --accent:#f0b429;--accent2:#38bdf8;--green:#34d399;--red:#f87171;--purple:#a78bfa;
+  --font-d:'Bebas Neue',sans-serif;--font-b:'DM Sans',sans-serif;--font-m:'DM Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:15px;line-height:1.6}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px 100px}
+
+.nav{position:sticky;top:0;z-index:100;background:rgba(10,14,20,0.95);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);display:flex;gap:2px;padding:8px 24px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{font-family:var(--font-m);font-size:10px;letter-spacing:0.1em;color:var(--muted);text-decoration:none;
+  padding:6px 12px;border-radius:6px;white-space:nowrap;transition:all 0.2s;text-transform:uppercase}
+.nav a:hover,.nav a.active{color:var(--accent);background:var(--surface2)}
+
+header{padding:64px 0 52px;border-bottom:1px solid var(--border);margin-bottom:60px}
+.eyebrow{font-family:var(--font-m);font-size:11px;letter-spacing:0.16em;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
+h1{font-family:var(--font-d);font-size:clamp(52px,8vw,96px);line-height:0.9;letter-spacing:0.01em}
+h1 span{color:var(--accent)}
+.header-sub{font-size:14px;color:var(--muted);margin-top:18px;max-width:600px;line-height:1.8}
+.stat-row{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.stat-pill{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 18px}
+.stat-pill-n{font-family:var(--font-d);font-size:30px;color:var(--accent);line-height:1}
+.stat-pill-l{font-size:10px;color:var(--muted);font-family:var(--font-m);letter-spacing:0.06em;margin-top:2px}
+
+.section{margin-bottom:80px}
+.sec-label{font-family:var(--font-m);font-size:10px;letter-spacing:0.18em;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+.sec-title{font-family:var(--font-d);font-size:clamp(26px,3vw,40px);letter-spacing:0.02em;margin-bottom:8px}
+.sec-desc{font-size:13.5px;color:var(--muted);max-width:660px;line-height:1.78;margin-bottom:28px}
+hr.div{border:none;border-top:1px solid var(--border);margin:72px 0}
+
+.tab-bar{display:flex;gap:4px;margin-bottom:22px;flex-wrap:wrap}
+.tab-btn{font-family:var(--font-m);font-size:10px;letter-spacing:0.08em;padding:6px 14px;border-radius:6px;
+  cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all 0.2s;text-transform:uppercase}
+.tab-btn:hover{background:var(--surface2);color:var(--text)}
+.tab-btn.active{background:var(--surface2);border-color:var(--border2);color:var(--accent)}
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;transition:border-color 0.2s}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;transform:scaleX(0);transform-origin:left;transition:transform 0.35s}
+.card.bat::before{background:var(--green)}.card.bow::before{background:var(--accent2)}
+.card:hover{border-color:var(--border2)}.card:hover::before{transform:scaleX(1)}
+.card-name{font-family:var(--font-d);font-size:21px;letter-spacing:0.02em;margin-bottom:2px}
+.card-sub{font-size:11px;color:var(--muted);font-family:var(--font-m);margin-bottom:14px}
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;font-weight:500;font-family:var(--font-m)}
+.badge-hi{background:rgba(52,211,153,0.12);color:var(--green)}
+.badge-mid{background:rgba(240,180,41,0.12);color:var(--accent)}
+.badge-lo{background:rgba(107,114,128,0.12);color:var(--muted)}
+.bar-group{margin-bottom:9px}
+.bar-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--font-m);margin-bottom:3px}
+.bar-lbl span:last-child{color:var(--text)}
+.bar-track{height:5px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(0.16,1,0.3,1)}
+.fill-g{background:var(--green)}.fill-r{background:rgba(248,113,113,0.55)}.fill-b{background:var(--accent2)}
+.card-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.delta-n{font-family:var(--font-d);font-size:24px}.delta-l{font-size:10px;color:var(--muted);font-family:var(--font-m)}
+
+.chart-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:26px;margin-bottom:18px}
+.chart-box h3{font-family:var(--font-d);font-size:20px;letter-spacing:0.02em;margin-bottom:3px}
+.chart-box p{font-size:12.5px;color:var(--muted);margin-bottom:20px}
+.chart-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:680px){.chart-2col{grid-template-columns:1fr}}
+
+.toss-strip{display:grid;grid-template-columns:1fr 1fr;gap:2px;border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-bottom:32px}
+.toss-half{background:var(--surface);padding:24px 28px}
+.toss-pct{font-family:var(--font-d);font-size:60px;line-height:1;margin-bottom:4px}
+.toss-lbl{font-size:13px;color:var(--muted)}
+
+.insight{background:var(--surface);border:1px solid var(--border2);border-left:3px solid var(--accent);
+  border-radius:0 8px 8px 0;padding:18px 22px;font-size:14px;line-height:1.8;color:#c5c9d4;margin:24px 0}
+.insight strong{color:var(--accent);font-weight:500}
+.insight .author{font-family:var(--font-m);font-size:11px;color:var(--muted);margin-top:10px}
+
+.ha-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:12px;margin-bottom:20px}
+.ha-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.ha-name{font-family:var(--font-d);font-size:16px;margin-bottom:4px}
+.ha-pref{font-size:10px;font-family:var(--font-m);padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:10px}
+.pref-home{background:rgba(167,139,250,0.12);color:var(--purple)}
+.pref-away{background:rgba(56,189,248,0.12);color:var(--accent2)}
+.ha-row{display:flex;justify-content:space-between;font-size:11px;font-family:var(--font-m);color:var(--muted);margin-bottom:4px}
+.ha-row span:last-child{color:var(--text)}
+
+/* MONEYBALL */
+.mb-season-block{margin-bottom:48px}
+.mb-season-title{font-family:var(--font-d);font-size:24px;letter-spacing:0.04em;color:var(--accent);margin-bottom:4px}
+.mb-season-sub{font-size:12px;color:var(--muted);font-family:var(--font-m);margin-bottom:16px;letter-spacing:0.04em}
+.mb-table{width:100%;border-collapse:collapse;font-size:13px}
+.mb-table th{font-family:var(--font-m);font-size:10px;letter-spacing:0.1em;color:var(--muted);text-align:left;
+  padding:8px 12px;border-bottom:1px solid var(--border);text-transform:uppercase}
+.mb-table td{padding:9px 12px;border-bottom:1px solid var(--border)}
+.mb-table tr:last-child td{border-bottom:none}
+.mb-table tr.hl-row{background:rgba(240,180,41,0.05)}
+.mb-table tr.hl-row td:first-child{border-left:2px solid var(--accent);padding-left:10px}
+.hhi-wrap{display:inline-flex;align-items:center;gap:8px}
+.hhi-track{width:72px;height:5px;background:var(--dim);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle}
+.hhi-fill{height:100%;border-radius:3px}
+
+/* SURPRISE */
+.surprise{background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:36px 42px;position:relative;overflow:hidden}
+.surprise::after{content:'"';font-family:var(--font-d);font-size:280px;color:rgba(240,180,41,0.04);position:absolute;top:-40px;right:16px;line-height:1;pointer-events:none}
+.surprise-text{font-size:14.5px;line-height:1.85;color:#b5b9c6;position:relative;z-index:1}
+.surprise-text p{margin-bottom:14px}.surprise-text p:last-child{margin-bottom:0}
+.hl{color:var(--accent);font-weight:500}.hl-g{color:var(--green);font-weight:500}
+.hl-b{color:var(--accent2);font-weight:500}.hl-p{color:var(--purple);font-weight:500}
+
+/* SQUAD */
+.budget-bar-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin-bottom:28px}
+.budget-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.budget-title{font-family:var(--font-d);font-size:18px;letter-spacing:0.02em}
+.budget-nums{font-family:var(--font-m);font-size:12px;color:var(--muted)}
+.budget-nums span{color:var(--accent)}
+.budget-track{height:8px;background:var(--dim);border-radius:4px;overflow:hidden}
+.budget-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--green),var(--accent));transition:width 1.2s cubic-bezier(0.16,1,0.3,1)}
+.budget-legend{display:flex;gap:20px;margin-top:10px;flex-wrap:wrap}
+.budget-legend-item{font-size:11px;font-family:var(--font-m);color:var(--muted)}
+.budget-legend-item span{color:var(--text)}
+
+.venue-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:28px}
+.venue-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.venue-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:6px;line-height:1.3}
+.venue-avg{font-family:var(--font-d);font-size:30px;color:var(--accent);line-height:1}
+.venue-cluster{font-size:10px;font-family:var(--font-m);padding:2px 8px;border-radius:4px;display:inline-block;margin-top:5px}
+.c-hi{background:rgba(248,113,113,0.12);color:var(--red)}
+.c-mid{background:rgba(240,180,41,0.12);color:var(--accent)}
+.c-lo{background:rgba(52,211,153,0.12);color:var(--green)}
+
+.squad-block{margin-bottom:40px}
+.squad-block-title{font-family:var(--font-d);font-size:22px;letter-spacing:0.04em;margin-bottom:4px}
+.squad-block-desc{font-size:12.5px;color:var(--muted);margin-bottom:16px;line-height:1.7;max-width:600px}
+.squad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.sq-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:15px 17px;position:relative;overflow:hidden}
+.sq-card.xi{border-color:rgba(52,211,153,0.22)}
+.sq-card.sub{border-color:rgba(240,180,41,0.18)}
+.sq-card.gem{border-color:rgba(167,139,250,0.18)}
+.sq-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sq-card.xi::before{background:var(--green)}.sq-card.sub::before{background:var(--accent)}.sq-card.gem::before{background:var(--purple)}
+.sq-num{font-family:var(--font-m);font-size:10px;color:var(--muted);letter-spacing:0.1em;margin-bottom:2px}
+.sq-name{font-family:var(--font-d);font-size:18px;letter-spacing:0.02em;margin-bottom:2px}
+.sq-role{font-size:10px;font-family:var(--font-m);color:var(--muted);margin-bottom:8px}
+.sq-price-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.price-chip{font-size:10px;font-family:var(--font-m);padding:2px 8px;border-radius:4px}
+.price-was{background:rgba(107,114,128,0.12);color:var(--muted)}
+.price-now{background:rgba(240,180,41,0.12);color:var(--accent)}
+.price-arrow{font-size:10px;color:var(--dim)}
+.sq-stats{font-size:11px;font-family:var(--font-m);color:var(--text);margin-bottom:6px}
+.sq-reason{font-size:11px;color:#6b7585;line-height:1.55;border-top:1px solid var(--border);padding-top:8px;margin-top:4px}
+.unsold-chip{background:rgba(248,113,113,0.1);color:var(--red);font-size:10px;font-family:var(--font-m);padding:2px 7px;border-radius:4px;margin-right:4px}
+
+.limits-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.limits-grid{grid-template-columns:1fr}}
+.lim-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px}
+.lim-card h4{font-family:var(--font-d);font-size:17px;letter-spacing:0.02em;color:var(--muted);margin-bottom:8px}
+.lim-card p{font-size:13.5px;line-height:1.72;color:#7a808f}
+
+footer{border-top:1px solid var(--border);padding-top:22px;display:flex;justify-content:space-between;
+  font-size:11px;color:var(--muted);font-family:var(--font-m);flex-wrap:wrap;gap:8px}
+@media(max-width:600px){.toss-strip,.chart-2col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="#intro" class="active">Overview</a>
+  <a href="#toss">Toss</a>
+  <a href="#batters">Batters</a>
+  <a href="#bowlers">Bowlers</a>
+  <a href="#homeaway">Home/Away</a>
+  <a href="#moneyball">Moneyball</a>
+  <a href="#surprise">Surprise</a>
+  <a href="#squad">Squad Builder</a>
+  <a href="#limits">Limits</a>
+</nav>
+
+<div class="wrap">
+
+<!-- HEADER -->
+<header id="intro">
+  <div class="eyebrow">IPL Crunch '26 · Wooble Analytics Challenge</div>
+  <h1>RUNS DON'T<br>TELL THE<br><span>WHOLE STORY</span></h1>
+  <p class="header-sub">A full-spectrum analysis across 19 IPL seasons — impact scores, home/away splits, moneyball seasons, and a data-backed squad built for a mega auction at 75% of the standard budget.</p>
+  <div class="stat-row">
+    <div class="stat-pill"><div class="stat-pill-n">1,201</div><div class="stat-pill-l">Matches · 2008–2026</div></div>
+    <div class="stat-pill"><div class="stat-pill-n">291K</div><div class="stat-pill-l">Deliveries analysed</div></div>
+    <div class="stat-pill"><div class="stat-pill-n">10+10</div><div class="stat-pill-l">Batters & bowlers</div></div>
+    <div class="stat-pill"><div class="stat-pill-n">₹90Cr</div><div class="stat-pill-l">Squad budget</div></div>
+  </div>
+</header>
+
+<!-- TOSS -->
+<section class="section" id="toss">
+  <div class="sec-label">Question 01</div>
+  <div class="sec-title">The toss: theatre or tactics?</div>
+  <p class="sec-desc">Across 1,201 completed matches spanning 19 seasons, does winning the toss translate into winning the match?</p>
+  <div class="toss-strip">
+    <div class="toss-half"><div class="toss-pct" style="color:var(--green)">50.6%</div><div class="toss-lbl">Toss winners won the match</div></div>
+    <div class="toss-half"><div class="toss-pct" style="color:var(--muted)">49.4%</div><div class="toss-lbl">Toss winners still lost</div></div>
+  </div>
+  <div class="insight">A <strong>50.6% win rate for toss winners</strong> is statistically indistinguishable from a coin flip. In 19 seasons, captains have agonised over the call, commentators declared it decisive, fans blamed losses on it. The data disagrees entirely. What matters far more is whether your key players turn up on the day — as the rest of this analysis demonstrates.
+    <div class="author">— Analyst observation</div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- BATTERS -->
+<section class="section" id="batters">
+  <div class="sec-label">Question 02 · Part A</div>
+  <div class="sec-title">Batter impact: runs above seasonal average</div>
+  <p class="sec-desc">Team win rate when the batter exceeds their seasonal average versus when they fall short. The gap — the impact delta — is the true measure of match-winning influence beyond raw run totals.</p>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showCards('bat','all',this)">All</button>
+    <button class="tab-btn" onclick="showCards('bat','high',this)">High impact Δ≥20%</button>
+    <button class="tab-btn" onclick="showCards('bat','mid',this)">Mid impact</button>
+    <button class="tab-btn" onclick="showCards('bat','low',this)">Lower impact</button>
+  </div>
+  <div class="card-grid" id="batCards"></div>
+  <div class="chart-2col" style="margin-top:20px">
+    <div class="chart-box"><h3>Impact delta — batters ranked</h3><p>Win rate lift when scoring above seasonal average</p><canvas id="batDeltaChart" height="260"></canvas></div>
+    <div class="chart-box"><h3>Above vs below avg win rates</h3><p>Side-by-side per batter</p><canvas id="batCompareChart" height="260"></canvas></div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- BOWLERS -->
+<section class="section" id="bowlers">
+  <div class="sec-label">Question 02 · Part B</div>
+  <div class="sec-title">Bowler impact: wickets above seasonal average</div>
+  <p class="sec-desc">Same methodology applied to the top 10 wicket-takers. When a bowler takes more than their seasonal average, how much does their team's win probability shift? The gap between Malinga/Bumrah and the rest is stark.</p>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showCards('bow','all',this)">All</button>
+    <button class="tab-btn" onclick="showCards('bow','high',this)">High impact Δ≥20%</button>
+    <button class="tab-btn" onclick="showCards('bow','mid',this)">Mid impact</button>
+    <button class="tab-btn" onclick="showCards('bow','low',this)">Lower impact</button>
+  </div>
+  <div class="card-grid" id="bowCards"></div>
+  <div class="chart-2col" style="margin-top:20px">
+    <div class="chart-box"><h3>Impact delta — bowlers ranked</h3><p>Win rate lift when taking above-average wickets</p><canvas id="bowDeltaChart" height="260"></canvas></div>
+    <div class="chart-box"><h3>Above vs below avg win rates</h3><p>Side-by-side per bowler</p><canvas id="bowCompareChart" height="260"></canvas></div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- HOME AWAY -->
+<section class="section" id="homeaway">
+  <div class="sec-label">Question 03</div>
+  <div class="sec-title">Home or away — who thrives where?</div>
+  <p class="sec-desc">Top batters classified by whether they average more runs and win more games at home or away. The results challenge several common assumptions about home ground comfort.</p>
+  <div class="ha-grid" id="haGrid"></div>
+  <div class="chart-box">
+    <h3>Home vs away average runs</h3>
+    <p>Purple = home average · Blue = away average</p>
+    <canvas id="haChart" height="200"></canvas>
+  </div>
+  <div class="insight"><strong>Virat Kohli averages 36.2 runs away vs 32.1 at home</strong> — counter to every assumption about the Chinnaswamy effect. Of the ten top batters, only three (Kohli, KL Rahul, Samson) genuinely prefer away conditions by average runs. Warner is the clearest home batter: 37.6 at home, 34.5 away, with a 7.3% higher team win rate on home ground.
+    <div class="author">— Analyst observation</div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- MONEYBALL -->
+<section class="section" id="moneyball">
+  <div class="sec-label">Question 04 · Hidden insight</div>
+  <div class="sec-title">Moneyball seasons — winning without a superstar</div>
+  <p class="sec-desc">Using a Herfindahl–Hirschman Index on both run-scoring and wicket-taking per team per season, we find teams where load was most evenly distributed. <strong>Lower HHI = more democratic contribution.</strong> Each moneyball team is shown in a full league table for that season — so you can see exactly where they finished and how concentrated their rivals were.</p>
+  <div id="mbContainer"></div>
+  <div class="insight">
+    <strong>The 2023 Lucknow Super Giants</strong> — 8 wins, 57.1% win rate, lowest HHI of any competitive modern team, and not a single player in the all-time top-10 batter or bowler lists. They won through depth and role clarity. The <strong>2009 RCB</strong> entry is the biggest surprise: the same franchise infamous for over-relying on Kohli and ABD had their most "collective" season before either player became dominant. The <strong>2012 Kolkata Knight Riders</strong> show that the moneyball approach can also peak — most wins in the league that season while distributing load widely.
+    <div class="author">— Analyst observation</div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- SURPRISE -->
+<section class="section" id="surprise">
+  <div class="sec-label">The surprise insight</div>
+  <div class="sec-title">Malinga is the most match-defining player in IPL history — not Kohli</div>
+  <div class="surprise">
+    <div class="surprise-text">
+      <p>Before running this analysis, the assumption was clear: Virat Kohli — the all-time leading run-scorer with 9,155 runs — would be the player whose performance most reliably determined match outcomes. The data tells an entirely different story.</p>
+      <p><span class="hl">Lasith Malinga has the highest impact delta of any player — batter or bowler — in this entire dataset at 29.6%.</span> When Malinga takes above his seasonal wicket average, Mumbai Indians win 75.4% of those matches. When he doesn't, they win only 45.8%. That 29.8-point swing is extraordinary. Kohli's batting delta, by comparison, is just 10.4% — RCB's win probability barely shifts based on whether he has a good day or a bad one.</p>
+      <p><span class="hl-g">Bumrah is second at 23.8%</span>, confirming that MI's two-decade dominance was built on a bowling foundation far more than a batting one. The franchise with the most all-time wins wasn't powered by its flashiest batters — it was powered by bowlers who could change matches single-handedly.</p>
+      <p><span class="hl-b">AB de Villiers has the highest batter impact delta at 31.7% — far above Kohli's 10.4%</span>, despite scoring 4,000 fewer career runs. When ABD scored above his seasonal average, RCB won 62.2% of those matches. When he didn't, that collapsed to 30.4%. No other batter in the dataset shows that kind of swing. RCB's fortunes were far more tied to ABD than to Kohli — which fundamentally reframes the narrative around that franchise.</p>
+      <p><span class="hl-p">And Kohli performs measurably better away from home</span> — 36.2 average away vs 32.1 at home, with a higher team win rate in away matches. For a player so associated with the Chinnaswamy atmosphere, this was the single most unexpected number in the analysis.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- SQUAD BUILDER -->
+<section class="section" id="squad">
+  <div class="sec-label">2025 Season · Squad Builder</div>
+  <div class="sec-title">Mega auction squad — ₹90 Crore budget</div>
+  <p class="sec-desc">The standard IPL budget is ₹120 Crore. Operating at 75% means ₹90 Crore to build a full squad. Every player's price is their actual 2025 auction or retention price, adjusted upward by 15% to account for growth since then. Stars like Bumrah (₹20.7 Cr), Jaiswal (₹20.7 Cr), and Pooran (₹24.2 Cr) are simply off the table — the strategy must be different.</p>
+
+  <div class="budget-bar-wrap" id="budgetBar">
+    <div class="budget-header">
+      <div class="budget-title">Budget tracker</div>
+      <div class="budget-nums">Spent: <span id="spentAmt">₹0 Cr</span> of ₹90 Cr</div>
+    </div>
+    <div class="budget-track"><div class="budget-fill" id="budgetFill" style="width:0%"></div></div>
+    <div class="budget-legend">
+      <div class="budget-legend-item">Remaining: <span id="remainAmt">₹90 Cr</span></div>
+      <div class="budget-legend-item">XI spend: <span id="xiAmt">—</span></div>
+      <div class="budget-legend-item">Subs spend: <span id="subsAmt">—</span></div>
+      <div class="budget-legend-item">Gems spend: <span id="gemsAmt">—</span></div>
+    </div>
+  </div>
+
+  <div class="sec-label" style="margin-bottom:8px">2025 venue landscape</div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:14px;max-width:600px;line-height:1.7">12 primary venues in 2025, grouped by avg first innings score. 9 of 12 averaged above 185 — this is a high-scoring, bat-first tournament. Strategy implication: every batter needs SR above 145. Specialist slow-pitch players are a luxury this budget can't afford.</p>
+  <div class="venue-grid" id="venueGrid"></div>
+
+  <div class="squad-block">
+    <div class="squad-block-title">Playing XI</div>
+    <div class="squad-block-desc">Selected from 2025 performance data. Every player's price is real — 2025 auction/retention price +15%. No player was chosen who would cost above ₹17 Crore at the next auction. One deliberate premium pick (Abhishek Sharma) anchors the XI.</div>
+    <div class="squad-grid" id="xi"></div>
+  </div>
+
+  <div class="squad-block">
+    <div class="squad-block-title">Substitute 5</div>
+    <div class="squad-block-desc">Cover for specific roles, venue types, and injury scenarios. One unsold gem (Dewald Brevis) whose 2025 data argues strongly for a second look.</div>
+    <div class="squad-grid" id="subs"></div>
+  </div>
+
+  <div class="squad-block">
+    <div class="squad-block-title">Hidden Gems — 10 travelling squad</div>
+    <div class="squad-block-desc">Players with underlying 2025 statistics that strongly argue for more time — high SR or tight economy in limited exposure. All bought at a fraction of market value. These are the picks that win auctions on a budget.</div>
+    <div class="squad-grid" id="gems"></div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- LIMITS -->
+<section class="section" id="limits">
+  <div class="sec-label">Limitations & next steps</div>
+  <div class="limits-grid">
+    <div class="lim-card"><h4>What this cannot tell us</h4><p>The seasonal average benchmark treats all innings equally regardless of match context — a 40-run score in a 200-run chase is structurally different from 40 defending 140. Batting position is not controlled for. The home/away split uses team1 as home per Cricsheet convention, which may not perfectly reflect actual home venues in every season. The hidden gems SR analysis does not control for opposition quality — a 200 SR against a weakened attack means something different than 200 against a full-strength XI.</p></div>
+    <div class="lim-card"><h4>What I'd explore next</h4><p>Phase-wise impact — powerplay wickets have a structurally different match effect than death-over wickets. The squad builder would sharpen significantly with actual auction salary cap rules layered in (overseas slots, uncapped player limits). I'd also run the moneyball HHI analysis at batting position level — teams that spread runs across positions 1–7 rather than concentrating in 1–3 may show structurally better outcomes under pressure chases.</p></div>
+  </div>
+</section>
+
+<footer>
+  <span>IPL Crunch '26 · Wooble Analytics Challenge</span>
+  <span>Source: Cricsheet.org · 2008–2026 · 1,201 matches · 291,574 deliveries · Auction data: IPL 2025 official</span>
+</footer>
+
+</div>
+
+<script>
+/* ── DATA ── */
+const BATTERS={
+  "V Kohli":       {avg_runs:34.0,above_avg_win_rate:56.0,below_avg_win_rate:45.6,impact_delta:10.4,above_count:116,below_count:149},
+  "RG Sharma":     {avg_runs:27.0,above_avg_win_rate:63.9,below_avg_win_rate:44.4,impact_delta:19.5,above_count:108,below_count:160},
+  "S Dhawan":      {avg_runs:30.8,above_avg_win_rate:62.1,below_avg_win_rate:42.3,impact_delta:19.8,above_count:95, below_count:123},
+  "DA Warner":     {avg_runs:36.0,above_avg_win_rate:57.6,below_avg_win_rate:31.6,impact_delta:26.1,above_count:85, below_count:95},
+  "KL Rahul":      {avg_runs:39.0,above_avg_win_rate:52.4,below_avg_win_rate:39.2,impact_delta:13.1,above_count:63, below_count:79},
+  "SK Raina":      {avg_runs:27.8,above_avg_win_rate:69.0,below_avg_win_rate:52.3,impact_delta:16.7,above_count:87, below_count:111},
+  "MS Dhoni":      {avg_runs:22.6,above_avg_win_rate:55.8,below_avg_win_rate:50.0,impact_delta:5.8, above_count:113,below_count:128},
+  "AM Rahane":     {avg_runs:26.9,above_avg_win_rate:58.8,below_avg_win_rate:41.8,impact_delta:16.9,above_count:80, below_count:110},
+  "AB de Villiers":{avg_runs:30.1,above_avg_win_rate:62.2,below_avg_win_rate:30.4,impact_delta:31.7,above_count:74, below_count:92},
+  "SV Samson":     {avg_runs:28.4,above_avg_win_rate:59.2,below_avg_win_rate:42.1,impact_delta:17.1,above_count:71, below_count:107}
+};
+const BOWLERS={
+  "YS Chahal": {total_wickets:238,economy:7.91,above_avg_win_rate:58.7,below_avg_win_rate:45.6,impact_delta:13.0,above_count:75,below_count:103},
+  "B Kumar":   {total_wickets:237,economy:7.58,above_avg_win_rate:48.9,below_avg_win_rate:44.1,impact_delta:4.7, above_count:90,below_count:111},
+  "SP Narine": {total_wickets:225,economy:6.82,above_avg_win_rate:59.3,below_avg_win_rate:51.3,impact_delta:7.9, above_count:81,below_count:113},
+  "DJ Bravo":  {total_wickets:207,economy:8.08,above_avg_win_rate:67.2,below_avg_win_rate:52.7,impact_delta:14.4,above_count:67,below_count:91},
+  "JJ Bumrah": {total_wickets:207,economy:7.25,above_avg_win_rate:65.6,below_avg_win_rate:41.8,impact_delta:23.8,above_count:61,below_count:91},
+  "R Ashwin":  {total_wickets:205,economy:7.05,above_avg_win_rate:62.6,below_avg_win_rate:47.0,impact_delta:15.7,above_count:99,below_count:115},
+  "PP Chawla": {total_wickets:201,economy:7.98,above_avg_win_rate:52.3,below_avg_win_rate:51.0,impact_delta:1.3, above_count:88,below_count:100},
+  "SL Malinga":{total_wickets:188,economy:7.03,above_avg_win_rate:75.4,below_avg_win_rate:45.8,impact_delta:29.6,above_count:61,below_count:59},
+  "RA Jadeja": {total_wickets:187,economy:7.63,above_avg_win_rate:62.2,below_avg_win_rate:51.9,impact_delta:10.4,above_count:98,below_count:133},
+  "A Mishra":  {total_wickets:183,economy:7.30,above_avg_win_rate:55.4,below_avg_win_rate:42.6,impact_delta:12.8,above_count:65,below_count:94}
+};
+const HA={
+  "V Kohli":       {home_avg:32.1,away_avg:36.2,home_win_rate:47.2,away_win_rate:53.7,prefers:"away"},
+  "RG Sharma":     {home_avg:27.2,away_avg:26.8,home_win_rate:52.9,away_win_rate:51.5,prefers:"home"},
+  "S Dhawan":      {home_avg:31.3,away_avg:30.4,home_win_rate:48.6,away_win_rate:53.2,prefers:"home"},
+  "DA Warner":     {home_avg:37.6,away_avg:34.5,home_win_rate:47.7,away_win_rate:40.4,prefers:"home"},
+  "KL Rahul":      {home_avg:38.6,away_avg:39.5,home_win_rate:41.4,away_win_rate:48.6,prefers:"away"},
+  "SK Raina":      {home_avg:30.3,away_avg:25.0,home_win_rate:59.4,away_win_rate:59.8,prefers:"home"},
+  "MS Dhoni":      {home_avg:23.7,away_avg:21.2,home_win_rate:54.3,away_win_rate:50.9,prefers:"home"},
+  "AM Rahane":     {home_avg:28.5,away_avg:25.3,home_win_rate:51.1,away_win_rate:46.9,prefers:"home"},
+  "AB de Villiers":{home_avg:30.3,away_avg:29.9,home_win_rate:45.2,away_win_rate:43.9,prefers:"home"},
+  "SV Samson":     {home_avg:28.3,away_avg:28.5,home_win_rate:49.4,away_win_rate:48.4,prefers:"away"}
+};
+const DNAMES={"V Kohli":"Virat Kohli","RG Sharma":"Rohit Sharma","S Dhawan":"Shikhar Dhawan","DA Warner":"David Warner","KL Rahul":"KL Rahul","SK Raina":"Suresh Raina","MS Dhoni":"MS Dhoni","AM Rahane":"Ajinkya Rahane","AB de Villiers":"AB de Villiers","SV Samson":"Sanju Samson"};
+
+const MB_CONTEXT={
+  "2009":[
+    {team:"Delhi Daredevils",w:10,p:15,wr:66.7,hhi:0.1511,mb:false},
+    {team:"Deccan Chargers",w:9,p:16,wr:56.2,hhi:0.1319,mb:false},
+    {team:"Royal Challengers Bangalore",w:9,p:16,wr:56.2,hhi:0.1169,mb:true},
+    {team:"Chennai Super Kings",w:8,p:14,wr:57.1,hhi:0.1426,mb:false},
+    {team:"Kings XI Punjab",w:7,p:14,wr:50.0,hhi:0.1394,mb:false},
+    {team:"Mumbai Indians",w:5,p:13,wr:38.5,hhi:0.1451,mb:false},
+    {team:"Rajasthan Royals",w:5,p:12,wr:41.7,hhi:0.1130,mb:false},
+    {team:"Kolkata Knight Riders",w:3,p:12,wr:25.0,hhi:0.1185,mb:false}
+  ],
+  "2010":[
+    {team:"Mumbai Indians",w:11,p:16,wr:68.8,hhi:0.1364,mb:false},
+    {team:"Chennai Super Kings",w:9,p:15,wr:60.0,hhi:0.1343,mb:false},
+    {team:"Royal Challengers Bangalore",w:8,p:16,wr:50.0,hhi:0.1531,mb:false},
+    {team:"Deccan Chargers",w:8,p:16,wr:50.0,hhi:0.1296,mb:false},
+    {team:"Kolkata Knight Riders",w:7,p:14,wr:50.0,hhi:0.1147,mb:true},
+    {team:"Delhi Daredevils",w:7,p:14,wr:50.0,hhi:0.1067,mb:true},
+    {team:"Rajasthan Royals",w:6,p:14,wr:42.9,hhi:0.1081,mb:false},
+    {team:"Kings XI Punjab",w:3,p:13,wr:23.1,hhi:0.1306,mb:false}
+  ],
+  "2012":[
+    {team:"Kolkata Knight Riders",w:12,p:17,wr:70.6,hhi:0.1477,mb:true},
+    {team:"Delhi Daredevils",w:11,p:18,wr:61.1,hhi:0.1404,mb:false},
+    {team:"Chennai Super Kings",w:10,p:18,wr:55.6,hhi:0.1247,mb:false},
+    {team:"Mumbai Indians",w:10,p:17,wr:58.8,hhi:0.1267,mb:false},
+    {team:"Kings XI Punjab",w:8,p:16,wr:50.0,hhi:0.1238,mb:false},
+    {team:"Royal Challengers Bangalore",w:8,p:15,wr:53.3,hhi:0.1686,mb:false},
+    {team:"Rajasthan Royals",w:7,p:16,wr:43.8,hhi:0.1225,mb:true},
+    {team:"Deccan Chargers",w:4,p:15,wr:26.7,hhi:0.1410,mb:false},
+    {team:"Pune Warriors",w:4,p:16,wr:25.0,hhi:0.1064,mb:false}
+  ],
+  "2023":[
+    {team:"Gujarat Titans",w:11,p:17,wr:64.7,hhi:0.1740,mb:false},
+    {team:"Chennai Super Kings",w:10,p:15,wr:66.7,hhi:0.1645,mb:false},
+    {team:"Mumbai Indians",w:9,p:16,wr:56.2,hhi:0.1411,mb:false},
+    {team:"Lucknow Super Giants",w:8,p:14,wr:57.1,hhi:0.1188,mb:true},
+    {team:"Royal Challengers Bangalore",w:7,p:14,wr:50.0,hhi:0.1621,mb:false},
+    {team:"Rajasthan Royals",w:7,p:14,wr:50.0,hhi:0.1655,mb:false},
+    {team:"Punjab Kings",w:6,p:14,wr:42.9,hhi:0.1326,mb:false},
+    {team:"Kolkata Knight Riders",w:6,p:14,wr:42.9,hhi:0.1364,mb:false},
+    {team:"Delhi Capitals",w:5,p:14,wr:35.7,hhi:0.1187,mb:false},
+    {team:"Sunrisers Hyderabad",w:4,p:14,wr:28.6,hhi:0.1270,mb:false}
+  ]
+};
+
+const VENUES=[
+  {venue:"Narendra Modi Stadium, Ahmedabad",avg:216.2,cluster:"High (>185)"},
+  {venue:"Arun Jaitley Stadium, Delhi",avg:207.5,cluster:"High (>185)"},
+  {venue:"Rajiv Gandhi Intl Stadium, Hyderabad",avg:205.0,cluster:"High (>185)"},
+  {venue:"Eden Gardens, Kolkata",avg:200.3,cluster:"High (>185)"},
+  {venue:"Sawai Mansingh Stadium, Jaipur",avg:199.7,cluster:"High (>185)"},
+  {venue:"Ekana Stadium, Lucknow",avg:195.2,cluster:"High (>185)"},
+  {venue:"VDCA Stadium, Visakhapatnam",avg:188.5,cluster:"High (>185)"},
+  {venue:"Wankhede Stadium, Mumbai",avg:176.4,cluster:"Mid (165–185)"},
+  {venue:"M Chinnaswamy Stadium, Bengaluru",avg:171.0,cluster:"Mid (165–185)"},
+  {venue:"Barsapara Stadium, Guwahati",avg:167.5,cluster:"Mid (165–185)"},
+  {venue:"MA Chidambaram Stadium, Chennai",avg:165.5,cluster:"Mid (165–185)"},
+  {venue:"MYSI Stadium, Mullanpur",avg:160.0,cluster:"Low (<165)"}
+];
+
+/* price = 2025 actual price, next = price * 1.15 */
+const XI=[
+  {name:"Abhishek Sharma",   role:"Opener / Left-arm spin",    price:14.00, next:16.10, stats:"2025: 439 runs · SR 181.4 · 15 matches", reason:"The one deliberate premium pick. 2nd highest SR in the tournament + doubles as left-arm spin option. A two-in-one no budget squad can afford to ignore. Retained by SRH for ₹14 Cr in 2025."},
+  {name:"Priyansh Arya",     role:"Opener",                    price:0.60,  next:0.69,  stats:"2025: 406 runs · SR 169.9 · 16 matches", reason:"Uncapped. Retained by PBKS for ₹60 lakh. Statistically identical profile to Abhishek Sharma at 1/23rd the cost. The best value opener in the market."},
+  {name:"Vaibhav Suryavanshi",role:"No.3 / Impact batter",    price:1.10,  next:1.27,  stats:"2025: 252 runs · SR 195.3 · 129 balls",   reason:"195 SR at age 14. Retained by RR for ₹1.1 Cr. This is the asymmetric pick — extraordinary ceiling for near-zero cost. The pick that wins the auction narrative."},
+  {name:"Shashank Singh",    role:"No.4",                      price:0.60,  next:0.69,  stats:"2025: 350 runs · SR 147.1 · 14 matches", reason:"Uncapped. Retained by PBKS for ₹60 lakh. 350 runs across a full season of consistent delivery. Costs almost nothing for a player who showed up every game."},
+  {name:"M Shahrukh Khan",   role:"No.5 / Finisher",           price:4.00,  next:4.60,  stats:"2025: 179 runs · SR 172.1 · 11 matches", reason:"172 SR as a specialist finisher. GT retained him at ₹4 Cr — at ₹4.6 Cr (+15%) still exceptional value for the role. A known commodity at a fair price."},
+  {name:"Ashutosh Sharma",   role:"No.6",                      price:0.75,  next:0.86,  stats:"2025: 148 runs · SR 159.1 · 7 matches",  reason:"Uncapped, DC retained at ₹75 lakh. Middle-order aggressor who can float up or down. Extremely cheap for the firepower provided."},
+  {name:"Washington Sundar", role:"Allrounder / No.7",         price:2.00,  next:2.30,  stats:"2025: 133 runs · SR 156.5 + off-spin",   reason:"GT paid ₹2 Cr. Genuine allrounder — SR above 150 with the bat plus reliable off-spin in the middle overs. Covers a bowler slot while adding batting depth."},
+  {name:"Kuldeep Yadav",     role:"Spin bowler",               price:13.25, next:15.24, stats:"2025: best economy (6.90) · 15 wickets",  reason:"DC retained at ₹13.25 Cr. Non-negotiable. Best economy of any qualified bowler in 2025. No equivalent at lower cost — the one spinner you must pay for."},
+  {name:"Noor Ahmad",        role:"Wrist spin",                price:10.00, next:11.50, stats:"2025: 24 wickets · Econ 7.95 · 16 matches",reason:"CSK paid ₹10 Cr at auction. 24 wickets — 2nd highest among spinners. At ₹11.5 Cr (+15%) still within budget. Provides the second wicket-taking spinner without a Chahal-level price tag."},
+  {name:"CV Varun",          role:"Mystery spin",              price:7.20,  next:8.28,  stats:"2025: 16 wickets · Econ 7.42 · SR 17.8",  reason:"KKR retained Varun Chakravarthy at ₹7.2 Cr. Best economy among spinners with 15+ wickets. Mystery action is genuinely difficult to read. Third specialist spinner for ₹8.3 Cr."},
+  {name:"Harshit Rana",      role:"Pace bowler",               price:1.80,  next:2.07,  stats:"2025: 15 wickets · 12 matches",           reason:"KKR auction buy at ₹1.8 Cr. Young, right-arm pace, 15 wickets. Highest upside-per-rupee pacer in the market. The budget team's answer to not being able to afford Bumrah or Arshdeep."}
+];
+
+const SUBS=[
+  {name:"Tim David",         role:"Death batter",              price:3.00,  next:3.45,  stats:"2025: 167 runs · SR 174.8 · 10 matches", reason:"RCB bought him for ₹3 Cr. 174 SR as a death specialist. At ₹3.45 Cr (+15%), the best value finisher available as cover for Shahrukh or Ashutosh."},
+  {name:"Ashok Sharma",      role:"Left-arm pace cover",       price:0.90,  next:1.04,  stats:"GT auction buy · Left-arm pace",          reason:"GT paid ₹90 lakh. Left-arm angle at powerplay is rare. Covers Harshit Rana or Washington Sundar. Under ₹1.1 Cr is irreplaceable depth."},
+  {name:"Dewald Brevis",     role:"Middle order cover",        price:0.00,  next:2.00,  stats:"2025: 225 runs · SR 174.4 · Avg 37.5 · 6 matches", reason:"UNSOLD at 2025 auction despite 37.5 average and 174 SR in 6 matches. Base price at next auction ~₹2 Cr. The most statistically justified unsold player in the dataset — buy at base price and bank the upside.", unsold:true},
+  {name:"Priyansh Arya",     role:"Opener cover / float",      price:0.60,  next:0.69,  stats:"Uncapped · Already in XI",                reason:"Already in XI. The second slot of him in travelling party means you always have an opening cover who can also float to 3. Near-zero cost flexibility."},
+  {name:"Washington Sundar", role:"Allrounder flex",           price:2.00,  next:2.30,  stats:"Already in XI",                           reason:"Already in XI. Travelling as both allrounder and fifth bowler option. A true flex player who adds balance to any match XI combination."}
+];
+
+const GEMS=[
+  {name:"Urvil Patel",       role:"Power hitter",              price:0.50,  next:0.58,  stats:"2025: SR 200.0 · 3 matches",              reason:"200 SR — highest in the 2025 dataset. 3-match exposure only. Buys out at base price. If he gets consistent opportunity at No.5, this is a ₹0.58 Cr pick with ₹8 Cr potential."},
+  {name:"Shivam Dube",       role:"Power hitter / spinner",    price:12.00, next:13.80, stats:"CSK retained 2025 · Allrounder",           reason:"Listed here as a premium gem who is systematically underused as a pure batter. His bowling gives him a lower market value than his batting alone would command."},
+  {name:"KK Nair",           role:"Middle order",              price:0.75,  next:0.86,  stats:"2025: 198 runs · SR 167.8 · 6 matches",   reason:"167 SR in 6 matches. Had a breakout moment and then got dropped. Uncapped pricing at ₹0.86 Cr for a player who, given 12 matches, would have 400+ run projections."},
+  {name:"Angkrish Raghuvanshi",role:"Top order",               price:0.75,  next:0.86,  stats:"KKR retained · Young top-order batter",   reason:"KKR's uncapped young opener. Retained cheap. High ceiling, low price. Gets full-season opportunity here that KKR haven't given him yet."},
+  {name:"Manish Pandey",     role:"Anchor batter",             price:0.75,  next:0.86,  stats:"KKR retained · Experienced",              reason:"Experienced mid-order anchor at uncapped pricing after being released and retained cheap. At ₹0.86 Cr, brings calmness and experience to a young squad."},
+  {name:"Sai Sudharsan",     role:"Top-order batter",          price:8.50,  next:9.78,  stats:"GT retained · Consistent runs",           reason:"GT retained him at ₹8.5 Cr. Technically the most expensive gem here — but his average and consistency in difficult GT line-ups makes this a value buy relative to comparable batters costing ₹16+ Cr."},
+  {name:"Ravi Bishnoi",      role:"Leg spin",                  price:7.20,  next:8.28,  stats:"RR auction buy · 2025 wickets",           reason:"RR paid ₹7.2 Cr. Leg spin at good economy. Travelling spinner option who can replace CV Varun at spin-friendly venues like Chepauk without affecting the main XI cost."},
+  {name:"Gurnoor Brar",      role:"Left-arm pace",             price:1.30,  next:1.50,  stats:"GT paid ₹1.3 Cr · Left-arm seam",         reason:"GT bought him at ₹1.3 Cr. Left-arm seam, young, developmental. At ₹1.5 Cr (+15%) the future left-arm pacer slot — covers Ashok Sharma and builds long-term depth."},
+  {name:"Akash Deep",        role:"Pace bowler",               price:1.00,  next:1.15,  stats:"RCB pacer · capped Indian",               reason:"Listed at ₹1 Cr base. Capped Indian pacer who had a strong domestic season. At ₹1.15 Cr, brings genuine pace variety and India cap credentials to the travelling squad."},
+  {name:"Arshad Khan",       role:"Left-arm spin",             price:1.30,  next:1.50,  stats:"GT paid ₹1.3 Cr · Left-arm orthodox",     reason:"GT's left-arm spinner at ₹1.3 Cr. Bowls slow left-arm orthodox — the most undervalued bowling skill in T20. At Chepauk and Chinnaswamy, this profile wins matches."}
+];
+
+/* ── BUDGET CALC ── */
+const BUDGET=90;
+const xiTotal=XI.reduce((s,p)=>s+p.next,0);
+const subsTotal=SUBS.reduce((s,p)=>s+(p.unsold?p.next:p.next),0);
+const gemsTotal=GEMS.reduce((s,p)=>s+p.next,0);
+// deduplicate (Priyansh + Sundar appear in both XI and subs)
+const dedupedSubs=SUBS.filter(p=>!XI.find(x=>x.name===p.name));
+const actualSubs=dedupedSubs.reduce((s,p)=>s+p.next,0);
+const totalSpent=Math.round((xiTotal+actualSubs+gemsTotal)*100)/100;
+const pct=Math.min(100,Math.round(totalSpent/BUDGET*100));
+
+window.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(()=>{
+    document.getElementById('budgetFill').style.width=pct+'%';
+    document.getElementById('spentAmt').textContent='₹'+totalSpent.toFixed(2)+' Cr';
+    document.getElementById('remainAmt').textContent='₹'+(BUDGET-totalSpent).toFixed(2)+' Cr';
+    document.getElementById('xiAmt').textContent='₹'+xiTotal.toFixed(2)+' Cr';
+    document.getElementById('subsAmt').textContent='₹'+actualSubs.toFixed(2)+' Cr';
+    document.getElementById('gemsAmt').textContent='₹'+gemsTotal.toFixed(2)+' Cr';
+  },400);
+});
+
+/* ── RENDER HELPERS ── */
+function impactTier(d){return d>=20?'high':d>=10?'mid':'low'}
+function badgeCls(d){return d>=20?'badge-hi':d>=10?'badge-mid':'badge-lo'}
+function badgeLbl(d){return d>=20?'High impact':d>=10?'Mid impact':'Lower impact'}
+
+function makeCard(key,d,type){
+  const isBat=type==='bat';
+  const dname=DNAMES[key]||key;
+  const sub=isBat?`${d.avg_runs}r avg · ${d.above_count+d.below_count} matches`:`${d.total_wickets} wkts · econ ${d.economy}`;
+  const l1=isBat?'Win rate (above avg)':'Win rate (above avg)';
+  const l2=isBat?'Win rate (below avg)':'Win rate (below avg)';
+  return `<div class="card ${type}" data-tier="${impactTier(d.impact_delta)}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2px">
+      <div class="card-name">${dname}</div>
+      <span class="badge ${badgeCls(d.impact_delta)}">${badgeLbl(d.impact_delta)}</span>
+    </div>
+    <div class="card-sub">${sub}</div>
+    <div class="bar-group"><div class="bar-lbl"><span>${l1}</span><span>${d.above_avg_win_rate}%</span></div><div class="bar-track"><div class="bar-fill ${isBat?'fill-g':'fill-b'}" style="width:${d.above_avg_win_rate}%"></div></div></div>
+    <div class="bar-group"><div class="bar-lbl"><span>${l2}</span><span>${d.below_avg_win_rate}%</span></div><div class="bar-track"><div class="bar-fill fill-r" style="width:${d.below_avg_win_rate}%"></div></div></div>
+    <div class="card-foot">
+      <div><div class="delta-l">Impact delta</div><div style="font-size:10px;color:var(--muted);font-family:var(--font-m)">${d.above_count} above · ${d.below_count} below</div></div>
+      <div style="text-align:right"><div class="delta-l">Δ win rate</div><div class="delta-n" style="color:var(--green)">+${d.impact_delta}%</div></div>
+    </div></div>`;
+}
+
+function showCards(type,filter,btn){
+  btn.closest('.tab-bar').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const data=type==='bat'?BATTERS:BOWLERS;
+  const el=document.getElementById(type==='bat'?'batCards':'bowCards');
+  el.innerHTML=Object.entries(data).filter(([,d])=>filter==='all'||impactTier(d.impact_delta)===filter).map(([k,d])=>makeCard(k,d,type)).join('');
+}
+showCards('bat','all',document.querySelector('#batters .tab-btn'));
+showCards('bow','all',document.querySelector('#bowlers .tab-btn'));
+
+/* HOME AWAY */
+Object.entries(HA).forEach(([k,d])=>{
+  const dname=DNAMES[k]||k; const ph=d.prefers==='home';
+  document.getElementById('haGrid').innerHTML+=`<div class="ha-card">
+    <div class="ha-name">${dname}</div>
+    <span class="ha-pref ${ph?'pref-home':'pref-away'}">${ph?'Home':'Away'} batter</span>
+    <div class="ha-row"><span>Home avg</span><span>${d.home_avg}r</span></div>
+    <div class="ha-row"><span>Away avg</span><span>${d.away_avg}r</span></div>
+    <div class="ha-row"><span>Home win %</span><span>${d.home_win_rate}%</span></div>
+    <div class="ha-row"><span>Away win %</span><span>${d.away_win_rate}%</span></div>
+  </div>`;
+});
+
+/* MONEYBALL TABLES */
+const mbC=document.getElementById('mbContainer');
+Object.entries(MB_CONTEXT).forEach(([season,teams])=>{
+  const block=document.createElement('div');
+  block.className='mb-season-block';
+  const mbTeamNames=teams.filter(t=>t.mb).map(t=>t.team);
+  const rows=teams.map(t=>{
+    const pct=Math.round(((t.hhi-0.10)/(0.18-0.10))*100);
+    const col=t.hhi<0.13?'var(--green)':t.hhi<0.16?'var(--accent)':'var(--red)';
+    return `<tr class="${t.mb?'hl-row':''}">
+      <td style="color:${t.mb?'var(--accent)':'var(--text)'};font-weight:${t.mb?'500':'400'}">${t.team}${t.mb?' ★':''}</td>
+      <td>${t.w}</td><td>${t.p}</td>
+      <td><span style="color:${t.wr>=55?'var(--green)':t.wr>=45?'var(--text)':'var(--muted)'}">${t.wr}%</span></td>
+      <td><span style="font-family:var(--font-m);font-size:11px">${t.hhi}</span>
+        <span class="hhi-track"><span class="hhi-fill" style="width:${pct}%;background:${col}"></span></span>
+      </td>
+    </tr>`;
+  }).join('');
+  block.innerHTML=`
+    <div class="mb-season-title">IPL ${season}</div>
+    <div class="mb-season-sub">★ moneyball team &nbsp;·&nbsp; HHI bar: green = distributed · red = concentrated · lower is more democratic</div>
+    <div style="overflow-x:auto"><table class="mb-table">
+      <thead><tr><th>Team</th><th>W</th><th>P</th><th>Win %</th><th>HHI (contribution spread)</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+  mbC.appendChild(block);
+});
+
+/* VENUES */
+VENUES.forEach(v=>{
+  const cls=v.cluster.includes('High')?'c-hi':v.cluster.includes('Mid')?'c-mid':'c-lo';
+  document.getElementById('venueGrid').innerHTML+=`<div class="venue-card">
+    <div class="venue-name">${v.venue}</div>
+    <div class="venue-avg">${v.avg}</div>
+    <div style="font-size:10px;color:var(--muted);font-family:var(--font-m)">avg 1st innings</div>
+    <span class="venue-cluster ${cls}">${v.cluster}</span>
+  </div>`;
+});
+
+/* SQUAD CARDS */
+function renderSquad(id,players,cls){
+  const el=document.getElementById(id);
+  players.forEach((p,i)=>{
+    const wasTxt=p.unsold?`<span class="unsold-chip">Unsold 2025</span>`:`<span class="price-chip price-was">₹${p.price.toFixed(2)}Cr 2025</span>`;
+    el.innerHTML+=`<div class="sq-card ${cls}">
+      <div class="sq-num">${cls.toUpperCase()} ${String(i+1).padStart(2,'0')}</div>
+      <div class="sq-name">${p.name}</div>
+      <div class="sq-role">${p.role}</div>
+      <div class="sq-price-row">${wasTxt}<span class="price-arrow">→</span><span class="price-chip price-now">₹${p.next.toFixed(2)}Cr next</span></div>
+      <div class="sq-stats">${p.stats}</div>
+      <div class="sq-reason">${p.reason}</div>
+    </div>`;
+  });
+}
+renderSquad('xi',XI,'xi');
+renderSquad('subs',SUBS,'sub');
+renderSquad('gems',GEMS,'gem');
+
+/* CHARTS */
+const cO={responsive:true,plugins:{legend:{labels:{color:'#6b7280',font:{family:'DM Mono',size:10}}}},
+  scales:{x:{ticks:{color:'#6b7280',font:{family:'DM Mono',size:9}},grid:{color:'rgba(255,255,255,0.04)'}},
+  y:{ticks:{color:'#6b7280',font:{family:'DM Mono',size:9}},grid:{color:'rgba(255,255,255,0.04)'}}}};
+
+const batS=Object.entries(BATTERS).sort((a,b)=>b[1].impact_delta-a[1].impact_delta);
+const bowS=Object.entries(BOWLERS).sort((a,b)=>b[1].impact_delta-a[1].impact_delta);
+
+new Chart(document.getElementById('batDeltaChart'),{type:'bar',data:{labels:batS.map(([k])=>DNAMES[k]||k),
+  datasets:[{label:'Δ%',data:batS.map(([,d])=>d.impact_delta),
+  backgroundColor:batS.map(([,d])=>d.impact_delta>=20?'rgba(52,211,153,0.75)':d.impact_delta>=10?'rgba(240,180,41,0.7)':'rgba(107,114,128,0.45)'),borderRadius:3}]},
+  options:{...cO,indexAxis:'y',plugins:{...cO.plugins,legend:{display:false}}}});
+
+new Chart(document.getElementById('batCompareChart'),{type:'bar',data:{labels:batS.map(([k])=>DNAMES[k]||k),
+  datasets:[{label:'Above avg',data:batS.map(([,d])=>d.above_avg_win_rate),backgroundColor:'rgba(52,211,153,0.65)',borderRadius:2},
+  {label:'Below avg',data:batS.map(([,d])=>d.below_avg_win_rate),backgroundColor:'rgba(248,113,113,0.45)',borderRadius:2}]},options:{...cO}});
+
+new Chart(document.getElementById('bowDeltaChart'),{type:'bar',data:{labels:bowS.map(([k])=>k),
+  datasets:[{label:'Δ%',data:bowS.map(([,d])=>d.impact_delta),
+  backgroundColor:bowS.map(([,d])=>d.impact_delta>=20?'rgba(56,189,248,0.75)':d.impact_delta>=10?'rgba(240,180,41,0.7)':'rgba(107,114,128,0.45)'),borderRadius:3}]},
+  options:{...cO,indexAxis:'y',plugins:{...cO.plugins,legend:{display:false}}}});
+
+new Chart(document.getElementById('bowCompareChart'),{type:'bar',data:{labels:bowS.map(([k])=>k),
+  datasets:[{label:'Above avg',data:bowS.map(([,d])=>d.above_avg_win_rate),backgroundColor:'rgba(56,189,248,0.65)',borderRadius:2},
+  {label:'Below avg',data:bowS.map(([,d])=>d.below_avg_win_rate),backgroundColor:'rgba(248,113,113,0.45)',borderRadius:2}]},options:{...cO}});
+
+const haS=Object.entries(HA).sort((a,b)=>b[1].home_avg-a[1].home_avg);
+new Chart(document.getElementById('haChart'),{type:'bar',data:{labels:haS.map(([k])=>DNAMES[k]||k),
+  datasets:[{label:'Home avg',data:haS.map(([,d])=>d.home_avg),backgroundColor:'rgba(167,139,250,0.65)',borderRadius:2},
+  {label:'Away avg',data:haS.map(([,d])=>d.away_avg),backgroundColor:'rgba(56,189,248,0.55)',borderRadius:2}]},options:{...cO}});
+
+/* NAV SCROLL */
+const secs=document.querySelectorAll('section[id],header[id]');
+const navLinks=document.querySelectorAll('.nav a');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  secs.forEach(s=>{if(window.scrollY>=s.offsetTop-130)cur=s.id});
+  navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+},{passive:true});
+</script>
+</body>
+</html>
